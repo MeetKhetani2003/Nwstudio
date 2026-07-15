@@ -1,7 +1,7 @@
 "use client";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { px } from "@/lib/data";
 import { useNav } from "@/lib/nav";
 import { ArrowIcon, Eyebrow, useIsDesktop } from "@/components/ui";
@@ -9,23 +9,41 @@ import { cn } from "@/utils/cn";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const panels = [
-  { id: 6394514, title: "The Hearth", category: "Interior · 2024", sub: "Fire, stone and gathering" },
-  { id: 6957083, title: "Grand Arrival", category: "Architecture · 2023", sub: "A sequence of light" },
-  { id: 7722168, title: "Sculptural Light", category: "Interior · 2025", sub: "Detail drawn in shadow" },
-  { id: 7031578, title: "Loft Living", category: "Residential · 2024", sub: "Restraint as luxury" },
-  { id: 34538288, title: "Soft Minimal", category: "Interior · 2025", sub: "Quiet and luminous" },
-];
-
 export default function HorizontalPortfolio() {
   const { scrollToSection } = useNav();
   const isDesktop = useIsDesktop();
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const [panels, setPanels] = useState<any[]>([]);
 
   useEffect(() => {
-    if (!isDesktop || !window.matchMedia("(min-width: 1024px)").matches) return;
+    async function fetchFeatured() {
+        try {
+            const res = await fetch("/api/projects");
+            if (res.ok) {
+                const data = await res.json();
+                const featured = data.projects.filter((p: any) => p.showInInteractive);
+                
+                if (featured.length === 0) {
+                    setPanels([
+                        { id: "/interior 4.jpg", title: "Minimalist Haven", category: "Interior · 2025", sub: "Calm urban living" },
+                        { id: "/interior 8.jpg", title: "Glass House", category: "Villa · 2024", sub: "Outdoors brought inside" },
+                        { id: "/interior2.jpg", title: "Oasis Residence", category: "Interior · 2023", sub: "Warm tones and natural materials" },
+                    ]);
+                } else {
+                    setPanels(featured);
+                }
+            }
+        } catch (e) {
+            console.error("Failed to fetch featured projects", e);
+        }
+    }
+    fetchFeatured();
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop || !window.matchMedia("(min-width: 1024px)").matches || panels.length === 0) return;
     const section = sectionRef.current;
     const track = trackRef.current;
     if (!section || !track) return;
@@ -53,7 +71,7 @@ export default function HorizontalPortfolio() {
     }, section);
 
     return () => ctx.revert();
-  }, [isDesktop]);
+  }, [isDesktop, panels]);
 
   const introW = isDesktop ? "w-[88vw]" : "w-[85vw] shrink-0";
   const imgW = isDesktop ? "w-[80vw]" : "w-[82vw] shrink-0";
@@ -99,7 +117,7 @@ export default function HorizontalPortfolio() {
         {/* image panels */}
         {panels.map((p, i) => (
           <div
-            key={p.id}
+            key={p._id || p.id}
             className={cn(
               "relative h-[100svh] shrink-0 overflow-hidden",
               imgW,
@@ -107,7 +125,7 @@ export default function HorizontalPortfolio() {
             )}
           >
             <img
-              src={px(p.id, 1400)}
+              src={p.imageId ? `/api/images/${p.imageId}` : px(p.id, 1400)}
               alt={p.title}
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
@@ -122,7 +140,7 @@ export default function HorizontalPortfolio() {
                 <h3 className="mt-3 font-serif text-4xl text-cream sm:text-6xl">
                   {p.title}
                 </h3>
-                <p className="mt-2 text-sm text-cream/70">{p.sub}</p>
+                <p className="mt-2 text-sm text-cream/70">{p.description || p.sub}</p>
               </div>
             </div>
           </div>

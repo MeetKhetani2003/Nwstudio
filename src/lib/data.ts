@@ -3,10 +3,12 @@
 // ---------------------------------------------------------------------------
 
 /** Build an optimized Pexels image URL at a requested size. */
-export const px = (id: number, w = 1400, h?: number) =>
-  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}${
+export const px = (id: number | string, w = 1400, h?: number) => {
+  if (typeof id === 'string') return id;
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}${
     h ? `&h=${h}` : ""
   }`;
+}
 
 export type Project = {
   slug: string;
@@ -19,13 +21,13 @@ export type Project = {
   year: string;
   client: string;
   scope: string;
-  hero: number;
-  cover: number;
-  gallery: number[];
+  hero: number | string;
+  cover: number | string;
+  gallery: (number | string)[];
   overview: string[];
   meta: { label: string; value: string }[];
   materials: { name: string; detail: string }[];
-  beforeAfter: { before: number; after: number };
+  beforeAfter: { before: number | string; after: number | string };
   testimonial: { quote: string; author: string; role: string };
 };
 
@@ -41,9 +43,9 @@ export const projects: Project[] = [
     year: "2024",
     client: "The Mehta Family",
     scope: "Architecture · Interior · Turnkey",
-    hero: 10610733,
-    cover: 10610733,
-    gallery: [8134750, 7546323, 6394514, 8134745, 8089172],
+    hero: "/interior 3.jpg",
+    cover: "/interior 4.jpg",
+    gallery: ["/interior 4.jpg", "/interior 6.jpg", "/intirior 1.jpg", "/interior2.jpg", "/interior 7.jpg"],
     overview: [
       "Set against a quiet corner of Rajkot, The Serene Villa is a study in restraint. Floor-to-ceiling glazing dissolves the boundary between architecture and landscape, drawing the courtyard garden into every living space.",
       "We composed the interiors around a muted palette of travertine, oak and limewashed plaster, allowing natural light to become the primary material. Every junction was detailed by hand to feel inevitable rather than decorative.",
@@ -60,7 +62,7 @@ export const projects: Project[] = [
       { name: "Travertine", detail: "Honed · Sliver-cut" },
       { name: "Brushed Brass", detail: "Patinated" },
     ],
-    beforeAfter: { before: 7031412, after: 7546323 },
+    beforeAfter: { before: "/interior 4.jpg", after: "/interior 8.jpg" },
     testimonial: {
       quote:
         "They understood the feeling we wanted before we could name it. Walking into our home every morning still feels like the first day.",
@@ -79,9 +81,9 @@ export const projects: Project[] = [
     year: "2023",
     client: "Private",
     scope: "Architecture · Landscape",
-    hero: 7031594,
-    cover: 7031594,
-    gallery: [7031606, 7031600, 6970061, 7174386, 6980661],
+    hero: "/interior 6.jpg",
+    cover: "/interior 7.jpg",
+    gallery: ["/interior5.jpg", "/interior 8.jpg", "/interior2.jpg", "/interior 3.jpg", "/intirior 1.jpg"],
     overview: [
       "Monolith House is an exercise in mass and shadow. A single cantilevered volume appears to float above a recessed plinth of board-formed concrete, anchoring the home to its sloping site.",
       "Inside, the language of the exterior continues — deep reveals, flush detailing and a restrained material palette of charcoal stone, microcement and warm timber keep the focus on proportion and light.",
@@ -98,7 +100,7 @@ export const projects: Project[] = [
       { name: "Microcement", detail: "Troweled · Matte" },
       { name: "Blackened Steel", detail: "Powder-coated" },
     ],
-    beforeAfter: { before: 8134847, after: 6970061 },
+    beforeAfter: { before: "/interior 4.jpg", after: "/interior 6.jpg" },
     testimonial: {
       quote:
         "Monolithic yet weightless — the house feels monumental from the street and intimate the moment you step inside. A masterclass in proportion.",
@@ -117,9 +119,9 @@ export const projects: Project[] = [
     year: "2025",
     client: "The Shah Residence",
     scope: "Interior · Styling",
-    hero: 7546323,
-    cover: 7546323,
-    gallery: [34538288, 6980661, 8134776, 7148779, 7722168],
+    hero: "/interior 8.jpg",
+    cover: "/interior2.jpg",
+    gallery: ["/interior 3.jpg", "/interior5.jpg", "/interior 7.jpg", "/intirior 1.jpg", "/interior 7.jpg"],
     overview: [
       "Casa Lumière translates a generous apartment into a sequence of luminous, gallery-like rooms. Soft oak floors and limewashed walls act as a quiet canvas for a curated collection of furniture and art.",
       "Concealed lighting washes every surface evenly, dissolving shadow and creating a sense that the rooms are lit from within. The result feels timeless — neither trendy nor dated.",
@@ -136,7 +138,7 @@ export const projects: Project[] = [
       { name: "Bouclé & Linen", detail: "Upholstery" },
       { name: "Alabaster", detail: "Translucent · Backlit" },
     ],
-    beforeAfter: { before: 7031590, after: 34538288 },
+    beforeAfter: { before: "/interior5.jpg", after: "/interior5.jpg" },
     testimonial: {
       quote:
         "Our home finally feels like a calm, considered retreat. The light alone changed the way we live in these rooms.",
@@ -155,9 +157,9 @@ export const projects: Project[] = [
     year: "2023",
     client: "Confidential",
     scope: "Commercial · Turnkey",
-    hero: 6394514,
-    cover: 6394514,
-    gallery: [6957083, 7148779, 7174401, 7005703, 34558074],
+    hero: "/interior5.jpg",
+    cover: "/intirior 1.jpg",
+    gallery: ["/interior5.jpg", "/interior5.jpg", "/interior 4.jpg", "/intirior 1.jpg", "/interior 7.jpg"],
     overview: [
       "Designed as a brand in built form, The Concrete Pavilion leads visitors through a choreographed journey of discovery — from a soaring double-height arrival to intimate, softly-lit product moments.",
       "Raw concrete, bronzed metal and tactile stone create a gallery-grade backdrop that elevates every object on display, while flexible lighting lets the space transform between day and evening use.",
@@ -174,7 +176,7 @@ export const projects: Project[] = [
       { name: "Nero Marquina", detail: "Polished" },
       { name: "Smoked Glass", detail: "Back-painted" },
     ],
-    beforeAfter: { before: 7031412, after: 6394514 },
+    beforeAfter: { before: "/interior 6.jpg", after: "/interior2.jpg" },
     testimonial: {
       quote:
         "Footfall and dwell time both doubled. More importantly, the space finally communicates the value of what we sell.",
@@ -193,9 +195,9 @@ export const projects: Project[] = [
     year: "2025",
     client: "Private",
     scope: "Interior · 3D Visualisation",
-    hero: 34538288,
-    cover: 34538288,
-    gallery: [33259929, 7174388, 6301170, 7031578, 8089172],
+    hero: "/interior 3.jpg",
+    cover: "/interior 4.jpg",
+    gallery: ["/interior 6.jpg", "/interior 7.jpg", "/interior 8.jpg", "/intirior 1.jpg", "/interior2.jpg"],
     overview: [
       "Perched above the city, Lumina Penthouse is defined by its panoramic glazing and a quiet, layered material palette that softens the drama of the skyline beyond.",
       "A continuous oak plane threads through the home, uniting kitchen, living and sleeping wings, while backlit alabaster and bespoke joinery add warmth without ornament.",
@@ -212,7 +214,7 @@ export const projects: Project[] = [
       { name: "Brushed Brass", detail: "Inlay Detail" },
       { name: "Wool & Cashmere", detail: "Soft Layers" },
     ],
-    beforeAfter: { before: 7031590, after: 33259929 },
+    beforeAfter: { before: "/interior 4.jpg", after: "/interior 7.jpg" },
     testimonial: {
       quote:
         "The 3D visualisations were so precise we recognised every corner before a single tile was laid. The finished home exceeded them.",
@@ -231,9 +233,9 @@ export const projects: Project[] = [
     year: "2024",
     client: "Private",
     scope: "Architecture · Landscape",
-    hero: 8134750,
-    cover: 8134750,
-    gallery: [29560257, 8134847, 7031412, 7031590, 8134745],
+    hero: "/interior 6.jpg",
+    cover: "/interior 7.jpg",
+    gallery: ["/intirior 1.jpg", "/interior5.jpg", "/interior 7.jpg", "/interior5.jpg", "/interior 6.jpg"],
     overview: [
       "Verde Residence blurs the line between built and grown. Generous courtyards, reflecting pools and a layered planting strategy pull the garden deep into the plan.",
       "Deep overhangs and brise-soleil temper the harsh western sun, creating shaded terraces that extend the living areas outdoors throughout the year.",
@@ -250,7 +252,7 @@ export const projects: Project[] = [
       { name: "Corten Steel", detail: "Planters & Edges" },
       { name: "Reflecting Pool", detail: "Black-tiled" },
     ],
-    beforeAfter: { before: 7031412, after: 29560257 },
+    beforeAfter: { before: "/interior5.jpg", after: "/interior 7.jpg" },
     testimonial: {
       quote:
         "The garden feels like part of the architecture. We live outdoors for nine months of the year now — it changed our family's rhythm.",
@@ -335,13 +337,13 @@ export const stats = [
 ];
 
 export const materials = [
-  { name: "Marble", spec: "Statuario · Italian", id: 4705833, tone: "Cool white with bold veining." },
-  { name: "Wood", spec: "European Oak · Fumed", id: 7745942, tone: "Warm grain, hand-oiled finish." },
-  { name: "Stone", spec: "Travertine · Honed", id: 12106848, tone: "Soft, tactile and timeless." },
-  { name: "Concrete", spec: "Microcement · Matte", id: 4705853, tone: "Seamless, monolithic surfaces." },
-  { name: "Glass", spec: "Cast & Smoked", id: 36299919, tone: "Light, weight and reflection." },
-  { name: "Lighting", spec: "Brass & Alabaster", id: 28917741, tone: "Sculpting space with light." },
-  { name: "Fabrics", spec: "Bouclé & Linen", id: 7746030, tone: "Quiet texture and comfort." },
+  { name: "Marble", spec: "Statuario · Italian", id: "/interior 8.jpg", tone: "Cool white with bold veining." },
+  { name: "Wood", spec: "European Oak · Fumed", id: "/interior2.jpg", tone: "Warm grain, hand-oiled finish." },
+  { name: "Stone", spec: "Travertine · Honed", id: "/interior5.jpg", tone: "Soft, tactile and timeless." },
+  { name: "Concrete", spec: "Microcement · Matte", id: "/intirior 1.jpg", tone: "Seamless, monolithic surfaces." },
+  { name: "Glass", spec: "Cast & Smoked", id: "/interior 3.jpg", tone: "Light, weight and reflection." },
+  { name: "Lighting", spec: "Brass & Alabaster", id: "/interior 4.jpg", tone: "Sculpting space with light." },
+  { name: "Fabrics", spec: "Bouclé & Linen", id: "/interior 6.jpg", tone: "Quiet texture and comfort." },
 ];
 
 export const testimonials = [
@@ -350,45 +352,46 @@ export const testimonials = [
       "Newangle didn't decorate our home — they understood how we wanted to feel inside it. Every visit to the studio felt like a conversation about life, not just design.",
     author: "Rajesh & Divya Mehta",
     role: "The Serene Villa · Rajkot",
-    portrait: 34762353,
+    portrait: "/interior 4.jpg",
   },
   {
     quote:
       "The precision is extraordinary. Renders matched the finished rooms to the millimetre, yet the spaces feel warm, human and completely our own.",
     author: "Ananya Shah",
     role: "Casa Lumière · Bhuj",
-    portrait: 6702753,
+    portrait: "/interior2.jpg",
   },
   {
     quote:
       "From the first sketch to handover, calm, organised and uncompromising. They raised the standard of what we believed was possible.",
     author: "Meera Desai",
     role: "Concrete Pavilion · Rajkot",
-    portrait: 7597737,
+    portrait: "/intirior 1.jpg",
   },
 ];
 
 export const instagram = [
-  { id: 7722168, caption: "A study in light" },
-  { id: 34538288, caption: "Quiet luxury" },
-  { id: 7546323, caption: "Material harmony" },
-  { id: 6394514, caption: "The hearth" },
-  { id: 7174401, caption: "Open plan" },
-  { id: 7031578, caption: "Loft living" },
-  { id: 6957083, caption: "Grand arrival" },
-  { id: 8134776, caption: "Warm minimal" },
+  { id: "/interior 7.jpg", caption: "A study in light" },
+  { id: "/interior 8.jpg", caption: "Quiet luxury" },
+  { id: "/interior2.jpg", caption: "Material harmony" },
+  { id: "/interior5.jpg", caption: "The hearth" },
+  { id: "/intirior 1.jpg", caption: "Open plan" },
+  { id: "/interior 3.jpg", caption: "Loft living" },
+  { id: "/interior 4.jpg", caption: "Grand arrival" },
+  { id: "/interior 6.jpg", caption: "Warm minimal" },
 ];
 
 export const studioImages = {
-  founder: 5804206,
-  about: 6970061,
-  aboutAlt: 7174386,
-  videoPoster: 6957083,
+  founder: "/designer1.jpg",
+  about: "/interior 3.jpg",
+  aboutAlt: "/interior 4.jpg",
+  videoPoster: "/interior 6.jpg",
 };
 
 export const navLinks = [
   { label: "Home", id: "/" },
   { label: "Projects", id: "/projects" },
+  { label: "Portfolio", id: "/portfolio" },
   { label: "About", id: "/about" },
   { label: "Contact", id: "/contact" },
 ];

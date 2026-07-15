@@ -1,10 +1,18 @@
 "use client";
+import { useState, useEffect } from "react";
 import { materials, px } from "@/lib/data";
 import { useNav } from "@/lib/nav";
 import { ArrowIcon, Eyebrow, Reveal } from "@/components/ui";
 
-export default function MaterialLibrary() {
+export default function MaterialLibrary({ pageName = "home" }: { pageName?: string }) {
   const { scrollToSection } = useNav();
+  const [content, setContent] = useState<any>({});
+  
+  useEffect(() => {
+      fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then(data => {
+          setContent(data.content || {});
+      });
+  }, [pageName]);
 
   return (
     <section id="materials" className="relative bg-cream py-28 md:py-36">
@@ -12,26 +20,25 @@ export default function MaterialLibrary() {
         <div className="flex flex-col items-start justify-between gap-8 pb-12 md:flex-row md:items-end">
           <div>
             <Reveal>
-              <Eyebrow index="06">The Library</Eyebrow>
+              <Eyebrow index="06">{content.matEyebrow || "The Library"}</Eyebrow>
             </Reveal>
             <h2 className="display mt-6 text-5xl sm:text-6xl md:text-7xl">
-              Material <span className="italic-serif text-gold">palette</span>
+              {content.matHeadline || "Material"} <span className="italic-serif text-gold">{content.matHeadlineGold || "palette"}</span>
             </h2>
           </div>
           <Reveal delay={0.1} className="max-w-xs">
             <p className="text-sm leading-relaxed text-ink/60">
-              A curated library of stone, wood, metal and fabric — materials
-              chosen to age gracefully and feel inevitable.
+              {content.matDesc || "A curated library of stone, wood, metal and fabric — materials chosen to age gracefully and feel inevitable."}
             </p>
           </Reveal>
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {materials.map((m, i) => (
-            <Reveal key={m.name} delay={(i % 4) * 0.06}>
+          {(content.materials?.length ? content.materials : materials).map((m: any, i: number) => (
+            <Reveal key={m.name || i} delay={(i % 4) * 0.06}>
               <button className="group relative block aspect-[4/5] w-full overflow-hidden bg-ink text-left">
                 <img
-                  src={px(m.id, 700, 875)}
+                  src={m.imageId ? `/api/images/${m.imageId}` : px(m.id || `mat${i+1}`, 700, 875)}
                   alt={m.name}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"

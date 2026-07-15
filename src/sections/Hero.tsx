@@ -1,9 +1,18 @@
 "use client";
+import { useState, useEffect } from "react";
 import { px } from "@/lib/data";
 import { useNav } from "@/lib/nav";
 import { ArrowIcon, Magnetic, SplitText, useParallax } from "@/components/ui";
 
 export default function Hero() {
+  const [content, setContent] = useState<any>({});
+  
+  useEffect(() => {
+      fetch("/api/cms?page=home").then(r => r.ok ? r.json() : {}).then(data => {
+          setContent(data.content || {});
+      });
+  }, []);
+
   const { scrollToSection } = useNav();
   const parallaxRef = useParallax(90);
 
@@ -16,7 +25,7 @@ export default function Hero() {
       <div className="absolute inset-0 overflow-hidden">
         <div ref={parallaxRef} className="absolute inset-[-12%]">
           <img
-            src={px(7722168, 2000, 1300)}
+            src={content.heroBgImage ? `/api/images/${content.heroBgImage}` : px(7722168, 2000, 1300)}
             alt="Light-filled modern luxury interior with sculptural lighting"
             className="h-full w-full object-cover"
             fetchPriority="high"
@@ -44,20 +53,19 @@ export default function Hero() {
         <h1 className="display text-cream">
           <SplitText
             as="span"
-            text="NEWANGLE"
+            text={content.heroWord1 || "NEWANGLE"}
             className="block text-[clamp(3rem,15vw,12rem)] leading-[0.82]"
           />
           <span className="mt-2 block overflow-hidden">
             <span className="italic-serif block text-[clamp(1.5rem,6.5vw,4.5rem)] text-gold">
-              Design Studio
+              {content.heroWord2 || "Design Studio"}
             </span>
           </span>
         </h1>
 
         <div className="mt-10 flex max-w-xl flex-col gap-9 sm:flex-row sm:items-end sm:justify-between">
           <p className="max-w-sm text-pretty text-base leading-relaxed text-cream/80">
-            Crafting timeless interior &amp; architectural experiences — where
-            light, material and proportion become emotion.
+            {content.heroSubtext || "Crafting timeless interior & architectural experiences — where light, material and proportion become emotion."}
           </p>
 
           <div className="flex flex-wrap items-center gap-4">

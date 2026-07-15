@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { Eyebrow, GoldButton, Reveal, SplitText } from "@/components/ui";
 import { cn } from "@/utils/cn";
 
@@ -21,13 +21,7 @@ const budgets = [
   "₹3Cr +",
   "Let's discuss",
 ];
-const socials = ["Instagram", "Behance", "Pinterest", "LinkedIn"];
-
-const details = [
-  { label: "Studio", value: "Kalavad Road, Rajkot, Gujarat 360005, India" },
-  { label: "Email", value: "hello@newangle.studio", href: "mailto:hello@newangle.studio" },
-  { label: "Phone", value: "+91 98250 12345", href: "tel:+919825012345" },
-];
+// Settings managed via CMS
 
 function Field({
   label,
@@ -53,6 +47,43 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [settings, setSettings] = useState<any>({});
+  const [content, setContent] = useState<any>({});
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    Promise.all([
+      fetch("/api/cms/global").then(r => r.ok ? r.json() : {}),
+      fetch("/api/cms?page=contact").then(r => r.ok ? r.json() : {})
+    ]).then(([gData, cData]) => {
+      setSettings(gData.settings || {});
+      setContent(cData.content || {});
+    });
+  }, []);
+
+  const dynDetails = [
+    { label: "Studio", value: settings.address || "Kalavad Road, Rajkot, Gujarat 360005, India" },
+    { label: "Email", value: settings.email || "hello@newangle.studio", href: `mailto:${settings.email || "hello@newangle.studio"}` },
+    { label: "Phone", value: settings.phone || "+91 98250 12345", href: `tel:${(settings.phone || "+919825012345").replace(/\s/g, '')}` },
+  ];
+
+  const dynSocials = [
+    { name: "Instagram", url: settings.instagram },
+    { name: "Behance", url: settings.behance },
+    { name: "Pinterest", url: settings.pinterest },
+    { name: "LinkedIn", url: settings.linkedin },
+  ].filter(s => s.url);
+
+  // Fallback to original if none configured
+  if (dynSocials.length === 0 && mounted) {
+      dynSocials.push(
+          { name: "Instagram", url: "#" },
+          { name: "Behance", url: "#" },
+          { name: "Pinterest", url: "#" },
+          { name: "LinkedIn", url: "#" }
+      );
+  }
 
   return (
     <section id="contact" className="relative bg-cream py-28 md:py-36">
@@ -64,20 +95,19 @@ export default function Contact() {
               <Eyebrow index="10">Contact</Eyebrow>
             </Reveal>
             <h2 className="display mt-8 text-5xl sm:text-6xl md:text-7xl">
-              <SplitText text="Let's create" />
+              <SplitText text={content.contactLine1 || "Let's create"} />
               <span className="mt-2 block italic-serif text-gold">
-                something extraordinary
+                {content.contactLine2 || "something extraordinary"}
               </span>
             </h2>
             <Reveal delay={0.1}>
               <p className="mt-8 max-w-md text-sm leading-relaxed text-ink/60">
-                Tell us about your space, your life and the feeling you want it
-                to hold. We reply to every enquiry within two working days.
+                {content.contactSubtext || "Tell us about your space, your life and the feeling you want it to hold. We reply to every enquiry within two working days."}
               </p>
             </Reveal>
 
             <div className="mt-12 space-y-7 border-t border-line pt-10">
-              {details.map((d) => (
+              {dynDetails.map((d) => (
                 <Reveal key={d.label}>
                   <div className="grid grid-cols-3 gap-4">
                     <span className="eyebrow mt-1 text-stone">{d.label}</span>
@@ -100,13 +130,15 @@ export default function Contact() {
 
             <Reveal delay={0.15}>
               <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2">
-                {socials.map((s) => (
+                {dynSocials.map((s) => (
                   <a
-                    key={s}
-                    href="#"
+                    key={s.name}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="editorial-link text-sm text-ink/60 hover:text-ink"
                   >
-                    {s}
+                    {s.name}
                   </a>
                 ))}
               </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { px, services } from "@/lib/data";
 import { Eyebrow, Reveal } from "@/components/ui";
@@ -8,6 +9,14 @@ const SERVICE_IMAGES = [
 ];
 
 export default function Services() {
+  const [content, setContent] = useState<any>({});
+  
+  useEffect(() => {
+      fetch("/api/cms?page=home").then(r => r.ok ? r.json() : {}).then(data => {
+          setContent(data.content || {});
+      });
+  }, []);
+
   return (
     <section id="services" className="relative bg-stone-50 dark:bg-stone-950 py-28 md:py-36 transition-colors duration-500">
       <div className="mx-auto max-w-[1500px] px-6 sm:px-10">
@@ -15,15 +24,14 @@ export default function Services() {
         {/* Header */}
         <div className="flex flex-col items-center text-center pb-20">
           <Reveal>
-            <Eyebrow index="03" className="dark:text-stone-300">Capabilities</Eyebrow>
+            <Eyebrow index="03" className="dark:text-stone-300">{content.servicesEyebrow || "Capabilities"}</Eyebrow>
           </Reveal>
           <h2 className="display mt-6 text-5xl sm:text-6xl md:text-7xl text-stone-900 dark:text-stone-100">
-            What we <span className="italic-serif text-gold">do</span>
+            {content.servicesHeadline || "What we"} <span className="italic-serif text-gold">{content.servicesHeadlineGold || "do"}</span>
           </h2>
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-              Nine disciplines, one seamless practice — from first sketch to the
-              final styled detail.
+              {content.servicesDesc || "Nine disciplines, one seamless practice — from first sketch to the final styled detail."}
             </p>
           </Reveal>
         </div>

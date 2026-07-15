@@ -1,4 +1,5 @@
 "use client";
+import { useState, useEffect } from "react";
 import { instagram, px } from "@/lib/data";
 import { Eyebrow, Reveal } from "@/components/ui";
 import { cn } from "@/utils/cn";
@@ -15,17 +16,25 @@ function IgIcon({ className }: { className?: string }) {
   );
 }
 
-export default function InstagramGallery() {
+export default function InstagramGallery({ pageName = "home" }: { pageName?: string }) {
+  const [content, setContent] = useState<any>({});
+  
+  useEffect(() => {
+      fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then(data => {
+          setContent(data.content || {});
+      });
+  }, [pageName]);
+
   return (
     <section id="journal" className="relative bg-cream py-28 md:py-36">
       <div className="mx-auto max-w-[1500px] px-6 sm:px-10">
         <div className="flex flex-col items-start justify-between gap-8 pb-12 md:flex-row md:items-end">
           <div>
             <Reveal>
-              <Eyebrow index="09">The Journal</Eyebrow>
+              <Eyebrow index="09">{content.igEyebrow || "The Journal"}</Eyebrow>
             </Reveal>
             <h2 className="display mt-6 text-5xl sm:text-6xl md:text-7xl">
-              On <span className="italic-serif text-gold">Instagram</span>
+              {content.igHeadline || "On"} <span className="italic-serif text-gold">{content.igHeadlineGold || "Instagram"}</span>
             </h2>
           </div>
           <Reveal delay={0.1}>
@@ -34,20 +43,20 @@ export default function InstagramGallery() {
               className="btn-underline flex items-center gap-2 text-sm font-medium tracking-wide text-ink"
             >
               <IgIcon className="h-5 w-5" />
-              <span>@newangle.studio</span>
+              <span>{content.igHandle || "@newangle.studio"}</span>
             </a>
           </Reveal>
         </div>
 
         <div className="columns-2 gap-3 md:columns-3 lg:columns-4 md:gap-4 [&>*]:mb-3 md:[&>*]:mb-4">
-          {instagram.map((shot, i) => (
+          {(content.instagram?.length ? content.instagram : instagram).map((shot: any, i: number) => (
             <a
-              key={shot.id}
+              key={shot.id || i}
               href="#"
               className="group relative block w-full overflow-hidden bg-ink"
             >
               <img
-                src={px(shot.id, 700, i % 2 ? 875 : 700)}
+                src={shot.imageId ? `/api/images/${shot.imageId}` : px(shot.id || `ig${i+1}`, 700, i % 2 ? 875 : 700)}
                 alt={shot.caption}
                 loading="lazy"
                 className={cn(

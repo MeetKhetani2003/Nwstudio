@@ -1,4 +1,5 @@
 "use client";
+import { useState, useEffect } from "react";
 import { px, studioImages } from "@/lib/data";
 import { useNav } from "@/lib/nav";
 import {
@@ -25,29 +26,37 @@ const philosophy = [
   },
 ];
 
-export default function About() {
+export default function About({ pageName = "home" }: { pageName?: string }) {
   const { scrollToSection } = useNav();
   const portraitRef = useParallax(60);
   const detailRef = useParallax(-40);
+  
+  const [content, setContent] = useState<any>({});
+  
+  useEffect(() => {
+      fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then(data => {
+          setContent(data.content || {});
+      });
+  }, [pageName]);
 
   return (
     <section id="about" className="relative bg-cream py-28 md:py-40">
       <div className="mx-auto max-w-[1500px] px-6 sm:px-10">
         <Reveal>
-          <Eyebrow index="01">The Studio</Eyebrow>
+          <Eyebrow index="01">{content.aboutEyebrow || "The Studio"}</Eyebrow>
         </Reveal>
 
         {/* oversized headline */}
         <div className="mt-10 max-w-5xl">
           <h2 className="display text-[9vw] leading-[0.95] sm:text-6xl md:text-7xl lg:text-[5.5rem]">
-            <SplitText text="Design isn't decoration." />
+            <SplitText text={content.aboutHeadline1 || "Design isn't decoration."} />
             <span className="mt-1 block overflow-hidden">
               <span className="italic-serif block text-gold">
-                It's how a space
+                {content.aboutHeadline2 || "It's how a space"}
               </span>
             </span>
             <span className="mt-1 block overflow-hidden">
-              <span className="italic-serif block text-gold">makes people feel.</span>
+              <span className="italic-serif block text-gold">{content.aboutHeadline3 || "makes people feel."}</span>
             </span>
           </h2>
         </div>
@@ -59,17 +68,12 @@ export default function About() {
             <div className="max-w-md space-y-6 text-[0.98rem] leading-relaxed text-ink/70">
               <Reveal>
                 <p>
-                  Newangle was founded on a simple belief — that great design is
-                  invisible. Founded in Rajkot in 2013 by a small team of
-                  architects and interior designers, we have spent over a decade
-                  shaping homes, villas and spaces that feel quietly inevitable.
+                  {content.aboutPara1 || "Newangle was founded on a simple belief — that great design is invisible. Founded in Rajkot in 2013 by a small team of architects and interior designers, we have spent over a decade shaping homes, villas and spaces that feel quietly inevitable."}
                 </p>
               </Reveal>
               <Reveal delay={0.1}>
                 <p>
-                  We are obsessed with proportion, light and the way a room is
-                  entered. Our work strips away the unnecessary to reveal spaces
-                  that are calm, generous and deeply human.
+                  {content.aboutPara2 || "We are obsessed with proportion, light and the way a room is entered. Our work strips away the unnecessary to reveal spaces that are calm, generous and deeply human."}
                 </p>
               </Reveal>
             </div>
@@ -107,7 +111,7 @@ export default function About() {
             <div className="relative ml-auto aspect-[4/5] w-full max-w-xl overflow-hidden rounded-sm">
               <div ref={portraitRef} className="absolute inset-[-12%]">
                 <img
-                  src={px(studioImages.founder, 1000, 1250)}
+                  src={content.aboutPortraitImage ? `/api/images/${content.aboutPortraitImage}` : "/designer1.jpg"}
                   alt="Portrait of the studio principal"
                   loading="lazy"
                   className="h-full w-full object-cover"
@@ -127,7 +131,7 @@ export default function About() {
             <div className="absolute -left-2 bottom-[-3rem] hidden aspect-square w-44 overflow-hidden rounded-sm border-[6px] border-cream shadow-xl sm:block lg:w-52">
               <div ref={detailRef} className="absolute inset-[-15%]">
                 <img
-                  src={px(studioImages.aboutAlt, 600, 600)}
+                  src="/interior 3.jpg"
                   alt="Interior detail"
                   loading="lazy"
                   className="h-full w-full object-cover"

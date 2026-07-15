@@ -10,7 +10,7 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <main>
-      <About />
+      <About pageName="about" />
       <Stats />
       <MaterialLibrary />
       <InstagramGallery />

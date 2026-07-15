@@ -1,19 +1,40 @@
 "use client";
+import { useState, useEffect } from "react";
 import { navLinks } from "@/lib/data";
 import { useNav } from "@/lib/nav";
 import { ArrowIcon, GoldButton, Reveal } from "@/components/ui";
 
-const socials = [
-  { label: "Instagram", href: "#" },
-  { label: "Behance", href: "#" },
-  { label: "Pinterest", href: "#" },
-  { label: "LinkedIn", href: "#" },
-];
-
 export default function Footer() {
   const { route, goHome, scrollToSection } = useNav();
+  const [settings, setSettings] = useState<any>({});
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    fetch("/api/cms/global").then(r => r.ok ? r.json() : {}).then(data => {
+      setSettings(data.settings || {});
+    });
+  }, []);
 
   const go = (id: string) => (route.name !== "home" ? goHome(id) : scrollToSection(id));
+
+  const dynSocials = [
+    { label: "Instagram", href: settings.instagram },
+    { label: "Facebook", href: settings.facebook },
+    { label: "YouTube", href: settings.youtube },
+    { label: "Behance", href: settings.behance },
+    { label: "Pinterest", href: settings.pinterest },
+    { label: "LinkedIn", href: settings.linkedin },
+  ].filter(s => s.href);
+
+  if (dynSocials.length === 0 && mounted) {
+      dynSocials.push(
+          { label: "Instagram", href: "#" },
+          { label: "Behance", href: "#" },
+          { label: "Pinterest", href: "#" },
+          { label: "LinkedIn", href: "#" }
+      );
+  }
 
   return (
     <footer id="footer" className="relative overflow-hidden bg-ink text-cream">
@@ -67,18 +88,17 @@ export default function Footer() {
           <p className="eyebrow mb-5 text-cream/40">Contact</p>
           <ul className="space-y-3 text-sm text-cream/70">
             <li>
-              <a href="mailto:hello@newangle.studio" className="editorial-link hover:text-cream">
-                hello@newangle.studio
+              <a href={`mailto:${settings.email || "hello@newangle.studio"}`} className="editorial-link hover:text-cream">
+                {settings.email || "hello@newangle.studio"}
               </a>
             </li>
             <li>
-              <a href="tel:+919825012345" className="editorial-link hover:text-cream">
-                +91 98250 12345
+              <a href={`tel:${(settings.phone || "+919825012345").replace(/\s/g, "")}`} className="editorial-link hover:text-cream">
+                {settings.phone || "+91 98250 12345"}
               </a>
             </li>
             <li className="text-cream/50">
-              Kalavad Road, Rajkot,
-              <br /> Gujarat 360005, India
+              {settings.address || "Kalavad Road, Rajkot, Gujarat 360005, India"}
             </li>
           </ul>
         </div>
@@ -86,9 +106,9 @@ export default function Footer() {
         <div>
           <p className="eyebrow mb-5 text-cream/40">Follow</p>
           <ul className="space-y-3">
-            {socials.map((s) => (
+            {dynSocials.map((s) => (
               <li key={s.label}>
-                <a href={s.href} className="editorial-link text-sm text-cream/70 hover:text-cream">
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="editorial-link text-sm text-cream/70 hover:text-cream">
                   {s.label}
                 </a>
               </li>

@@ -58,7 +58,7 @@ function FloorPlan() {
 }
 
 /* ----------------------------------------------------------- before/after */
-function BeforeAfter({ before, after }: { before: number; after: number }) {
+function BeforeAfter({ before, after }: { before: number | string; after: number | string }) {
   const [pct, setPct] = useState(50);
   return (
     <div>
@@ -320,7 +320,7 @@ export default function ProjectDetail({ params }: { params: Promise<{ slug: stri
 }
 
 /* ----------------------------------------------------------- gallery grid */
-function Gallery({ images }: { images: number[] }) {
+function Gallery({ images }: { images: (number | string)[] }) {
   const [a, b, c, d, e] = images;
   return (
     <div className="mx-auto max-w-[1500px] px-6 sm:px-10">
@@ -340,7 +340,7 @@ function Gallery({ images }: { images: number[] }) {
   );
 }
 
-function GalleryImage({ id, className }: { id: number; className?: string }) {
+function GalleryImage({ id, className }: { id: number | string; className?: string }) {
   const ref = useParallax(40);
   return (
     <Reveal>
@@ -358,7 +358,7 @@ function GalleryImage({ id, className }: { id: number; className?: string }) {
   );
 }
 
-function MoodImage({ id, className }: { id: number; className?: string }) {
+function MoodImage({ id, className }: { id: number | string; className?: string }) {
   return (
     <Reveal>
       <div className={cn("group overflow-hidden bg-stone-200 dark:bg-stone-800", className)}>

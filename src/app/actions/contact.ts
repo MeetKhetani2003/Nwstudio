@@ -1,6 +1,7 @@
 "use server";
 
 import nodemailer from "nodemailer";
+import clientPromise from "@/lib/mongodb";
 
 export async function submitContact(formData: FormData) {
   try {
@@ -10,6 +11,25 @@ export async function submitContact(formData: FormData) {
     const projectType = formData.get("projectType") as string;
     const budget = formData.get("budget") as string;
     const message = formData.get("message") as string;
+
+    // Save to MongoDB
+    try {
+      const client = await clientPromise;
+      const db = client.db();
+      const leadsCollection = db.collection("leads");
+      await leadsCollection.insertOne({
+        name,
+        phone,
+        email,
+        projectType,
+        budget,
+        message,
+        createdAt: new Date(),
+      });
+    } catch (dbError) {
+      console.error("Error saving lead to database:", dbError);
+      // We continue to send the email even if DB fails
+    }
 
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,

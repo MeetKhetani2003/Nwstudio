@@ -8,6 +8,8 @@ import Footer from "@/components/Footer";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+
 export const metadata: Metadata = {
   title: "Luxury Architectural Studio",
   description: "Premium architectural design and visualization services.",
@@ -25,6 +27,7 @@ export default function RootLayout({
           <Navbar />
           {children}
           <Footer />
+          <FloatingWhatsApp />
         </ClientProvider>
       </body>
     </html>
