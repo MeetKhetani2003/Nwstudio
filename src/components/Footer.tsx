@@ -11,7 +11,7 @@ export default function Footer() {
 
   useEffect(() => {
     setMounted(true);
-    fetch("/api/cms/global").then(r => r.ok ? r.json() : {}).then(data => {
+    fetch("/api/cms/global").then(r => r.ok ? r.json() : {}).then((data: any) => {
       setSettings(data.settings || {});
     });
   }, []);

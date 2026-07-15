@@ -56,7 +56,7 @@ export default function Contact() {
     Promise.all([
       fetch("/api/cms/global").then(r => r.ok ? r.json() : {}),
       fetch("/api/cms?page=contact").then(r => r.ok ? r.json() : {})
-    ]).then(([gData, cData]) => {
+    ]).then(([gData, cData]: [any, any]) => {
       setSettings(gData.settings || {});
       setContent(cData.content || {});
     });

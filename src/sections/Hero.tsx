@@ -8,7 +8,7 @@ export default function Hero() {
   const [content, setContent] = useState<any>({});
   
   useEffect(() => {
-      fetch("/api/cms?page=home").then(r => r.ok ? r.json() : {}).then(data => {
+      fetch("/api/cms?page=home").then(r => r.ok ? r.json() : {}).then((data: any) => {
           setContent(data.content || {});
       });
   }, []);

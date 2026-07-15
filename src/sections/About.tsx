@@ -34,7 +34,7 @@ export default function About({ pageName = "home" }: { pageName?: string }) {
   const [content, setContent] = useState<any>({});
   
   useEffect(() => {
-      fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then(data => {
+      fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then((data: any) => {
           setContent(data.content || {});
       });
   }, [pageName]);

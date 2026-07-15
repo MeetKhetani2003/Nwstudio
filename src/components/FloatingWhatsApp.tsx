@@ -8,7 +8,7 @@ export default function FloatingWhatsApp() {
   useEffect(() => {
     fetch("/api/cms/global")
       .then((r) => (r.ok ? r.json() : {}))
-      .then((data) => {
+      .then((data: any) => {
         if (data.settings?.whatsapp) {
           // clean number for wa.me link (remove spaces, +, etc)
           const cleanNum = data.settings.whatsapp.replace(/\D/g, "");
