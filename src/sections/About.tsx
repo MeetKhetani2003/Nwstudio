@@ -30,13 +30,13 @@ export default function About({ pageName = "home" }: { pageName?: string }) {
   const { scrollToSection } = useNav();
   const portraitRef = useParallax(60);
   const detailRef = useParallax(-40);
-  
+
   const [content, setContent] = useState<any>({});
-  
+
   useEffect(() => {
-      fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then((data: any) => {
-          setContent(data.content || {});
-      });
+    fetch(`/api/cms?page=${pageName}`).then(r => r.ok ? r.json() : {}).then((data: any) => {
+      setContent(data.content || {});
+    });
   }, [pageName]);
 
   return (
@@ -120,7 +120,7 @@ export default function About({ pageName = "home" }: { pageName?: string }) {
               <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-cream">
                 <div>
-                  <p className="font-serif text-xl">Aarohi Mehta</p>
+                  <p className="font-serif text-xl">Raches Pipaliya</p>
                   <p className="eyebrow text-cream/70">Founder &amp; Principal</p>
                 </div>
                 <span className="eyebrow text-cream/60">Est. 2013</span>
